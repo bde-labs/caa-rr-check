@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")"
+export PYTHONDONTWRITEBYTECODE=1
+python3 -B -m unittest discover -s tests
+python3 -B -m caa_rr_check samples/clean-caa.txt
+if python3 -B -m caa_rr_check.cli samples/bad-caa.txt; then
+  exit 1
+fi
+python3 -B - <<'PY'
+from pathlib import Path
+import sys
+for path in Path('.').rglob('*'):
+    if path.is_symlink() or path.name == '__pycache__' or path.suffix == '.pyc':
+        sys.exit('unexpected generated file: ' + str(path))
+    if path.is_file():
+        data = path.read_bytes()
+        if b'\0' in data:
+            sys.exit('NUL in ' + str(path))
+        try:
+            data.decode('utf-8')
+        except UnicodeDecodeError:
+            sys.exit('not UTF-8: ' + str(path))
+PY
