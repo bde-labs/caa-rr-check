@@ -1,0 +1,2 @@
+CAA 0 issue "ca.example"
+CAA 0 iodef "https://report.example/path"
