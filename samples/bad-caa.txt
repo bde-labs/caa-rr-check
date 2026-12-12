@@ -1,0 +1,2 @@
+CAA 0 issue "%%%%%"
+CAA 1 issue "ca.example"
